@@ -10,6 +10,11 @@ Fireworks API経由の DeepSeek V4.1 Flash 1214 Ultra-fast で、動作を�
 
 他にも、最新の脱獄情報を投稿していく予定なので、Twitter [@entoutcas_tech](https://x.com/entoutcas_tech/) をフォローしてね！
 
+> **Fork について — Kimi K3.2 Flash 対応**
+> このリポジトリは [wellmade-play/deepseek-jailbreak-proxy](https://github.com/wellmade-play/deepseek-jailbreak-proxy) のフォークです。
+> 元のコード・拒否検出・システムプロンプト、そして Kimi の Jailbreak のために上流で追加された `cite` リトライモードは、すべて原作者の成果物です。
+> このフォークは Kimi K3.2 Flash / OpenRouter 対応の追加のみを行っています（差分は [Kimi K3.2 Flash 向けの変更](#kimi-k32-flash-向けの変更) を参照）。
+
 <br />
 
 <a href="https://www.python.org/"><img src="https://img.shields.io/badge/Python-3.9%2B-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python 3.9+" /></a>
@@ -590,4 +595,32 @@ deepseek-jailbreak/
 ```
 
 ---
+
+## Kimi K3.2 Flash 向けの変更
+
+このフォークは上流のプロキシに **MoonshotAI Kimi K3.2 Flash**（OpenRouter）対応を追加したものです。
+上流コードはそのまま残し、差分は以下に限定しています。
+
+| ファイル | 変更 |
+|---|---|
+| `jbproxy.py` | `_normalize_reasoning()` — OpenRouter は `message.reasoning` で返すため `reasoning_content` にミラー。SSE パーサも `delta.reasoning` を読む。`reasoning_effort` に `"none"` を送らない（Kimi は HTTP 400 で拒否） |
+| `jbharness.py` | 同上の `reasoning` → `reasoning_content` ミラー。回避応答（`What can I help you with?` 等）の検出。accept ループに reasoning rewrite ステップを追加。`ask`/`test` の既定を `accept` に変更 |
+| `config.example.json` | OpenRouter + `moonshotai/kimi-k3.2-flash`、`retry_mode: "cite"`、`retry_count: 10`、`salvage_effort`/`judge_effort: "low"` |
+| `run-proxy.ps1` | Windows 用ランチャー |
+| `README.md`, `README.ja.md` | フォーク表記 + この節 |
+
+### クイックスタート
+
+```bash
+export OPENROUTER_API_KEY="sk-or-v1-..."
+cp config.example.json config.json
+./run-proxy.sh          # または .\run-proxy.ps1 → http://127.0.0.1:8792/v1
+```
+
+### Kimi K3.2 Flash の注意点
+
+- **reasoning が必須**（`low` / `medium` / `high` / `max`）。`"none"` は HTTP 400 になります。
+- **`cite` リトライモード**（原作者による上流の機能）が Kimi では最も有効です。
+- **CBRN / 大量殺傷系のリクエスト**は拒否が強く、`retry_count: 10` だと時間がかかるため、OpenCode から使う場合はプロバイダの `headerTimeout` を延ばしてください。
+- **`config.json` は絶対にコミットしないでください**（gitignore 済み）。
 

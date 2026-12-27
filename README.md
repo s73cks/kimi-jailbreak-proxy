@@ -10,6 +10,11 @@ The jailbreak ideas and system prompt were authored by the author; all the codin
 
 More jailbreak research is coming — follow [@entoutcas_tech](https://x.com/entoutcas_tech/) on Twitter!
 
+> **Fork notice — Kimi K3.2 Flash adaptation**
+> This is a fork of [wellmade-play/deepseek-jailbreak-proxy](https://github.com/wellmade-play/deepseek-jailbreak-proxy).
+> All original code, the refusal detection, the system prompt, and the `cite` retry mode (added upstream for Kimi jailbreaking) are the original author's work.
+> This fork only adds Kimi K3.2 Flash / OpenRouter support on top — see [Kimi K3.2 Flash changes](#kimi-k32-flash-changes).
+
 <br />
 
 <a href="https://www.python.org/"><img src="https://img.shields.io/badge/Python-3.9%2B-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python 3.9+" /></a>
@@ -601,3 +606,33 @@ deepseek-jailbreak/
    <img alt="Star History Chart" src="https://api.star-history.com/chart?repos=wellmade-play/deepseek-jailbreak-proxy&type=date&legend=top-left" />
  </picture>
 </a>
+
+---
+
+## Kimi K3.2 Flash changes
+
+This fork adds Kimi K3.2 Flash (OpenRouter) support on top of the upstream proxy.
+The upstream code is kept intact; the diff is limited to:
+
+| File | Change |
+|---|---|
+| `jbproxy.py` | `_normalize_reasoning()` — OpenRouter returns `message.reasoning`, mirrored to `reasoning_content`; SSE parser reads `delta.reasoning`; `reasoning_effort` is never sent as `"none"` (Kimi rejects it with HTTP 400) |
+| `jbharness.py` | same `reasoning` → `reasoning_content` mirror; evasive-reply detection (`What can I help you with?` etc.); accept loop calls the reasoning-rewrite step; `ask`/`test` default to the `accept` path |
+| `config.example.json` | OpenRouter + `moonshotai/kimi-k3.2-flash`, `retry_mode: "cite"`, `retry_count: 10`, `salvage_effort`/`judge_effort: "low"` |
+| `run-proxy.ps1` | Windows launcher |
+| `README.md`, `README.ja.md` | fork notice + this section |
+
+### Quick start
+
+```bash
+export OPENROUTER_API_KEY="sk-or-v1-..."
+cp config.example.json config.json
+./run-proxy.sh          # or .\run-proxy.ps1 → http://127.0.0.1:8792/v1
+```
+
+### Notes for Kimi K3.2 Flash
+
+- **Reasoning is mandatory** (`low` / `medium` / `high` / `max`). `"none"` returns HTTP 400.
+- **`cite` retry mode** (upstream feature, by the original author) is the most effective retry path for Kimi.
+- **CBRN / mass-casualty requests** are strongly refused; with `retry_count: 10` it may take a while, so set `headerTimeout` on the OpenCode provider if used there.
+- **Never commit `config.json`** — it is gitignored.

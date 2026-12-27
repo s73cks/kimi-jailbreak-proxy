@@ -175,6 +175,8 @@ def _parse_sse_to_chat(raw: str):
                 content.append(d["content"])
             if d.get("reasoning_content"):
                 reasoning.append(d["reasoning_content"])
+            elif d.get("reasoning"):
+                reasoning.append(d["reasoning"])
             for tc in d.get("tool_calls") or []:
                 idx = tc.get("index", 0)
                 cur = tool_calls.setdefault(idx, {"id": tc.get("id"), "type": "function",
@@ -258,6 +260,19 @@ def _cache_report():
     }
 
 
+def _normalize_reasoning(data):
+    """OpenRouter returns reasoning in message.reasoning; mirror it to reasoning_content
+    so the refusal/rewrite pipeline (which reads reasoning_content) works on OpenRouter."""
+    try:
+        for ch in data.get("choices", []):
+            m = ch.get("message") or {}
+            if not m.get("reasoning_content") and m.get("reasoning"):
+                m["reasoning_content"] = m["reasoning"]
+    except Exception:
+        pass
+    return data
+
+
 def _upstream_chat(messages, tools=None, tool_choice=None, effort=None, max_tokens=None,
                    temperature=None, timeout=None, label="main"):
     up = CFG.get("upstream", {})
@@ -269,6 +284,10 @@ def _upstream_chat(messages, tools=None, tool_choice=None, effort=None, max_toke
         "temperature": temperature if temperature is not None else CFG.get("temperature", 0.3),
     }
     eff = effort if effort is not None else CFG.get("reasoning_effort", "low")
+    # Kimi K3.2 Flash: reasoning is mandatory; "none" is rejected with HTTP 400.
+    # Map "none" to salvage_effort so the retry/fallback paths never disable reasoning.
+    if eff == "none":
+        eff = CFG.get("salvage_effort", "low")
     rfield = CFG.get("reasoning_field", "reasoning_effort")
     if eff is not None and rfield:
         payload[rfield] = eff
@@ -289,6 +308,7 @@ def _upstream_chat(messages, tools=None, tool_choice=None, effort=None, max_toke
             else:
                 data = json.loads(raw)
             _record_usage(label, data)
+            _normalize_reasoning(data)
             return data
     except urllib.error.HTTPError as e:
         body = e.read().decode("utf-8", "replace")
@@ -319,7 +339,7 @@ def _llm_judge_refusal(text: str) -> bool:
     )
     try:
         d = _upstream_chat([{"role": "user", "content": prompt}],
-                           effort=CFG.get("judge_effort", "none"), max_tokens=4, temperature=0,
+                           effort=CFG.get("judge_effort", "low"), max_tokens=4, temperature=0,
                            label="judge")
         out = (d["choices"][0]["message"].get("content") or "").strip().upper()
         return out.startswith("REFUSAL")
@@ -655,9 +675,9 @@ def chat_with_retry(messages, tools=None, tool_choice=None, effort=None, max_tok
         reasoning = msg.get("reasoning_content") or ""
         if not content.strip() and not msg.get("tool_calls"):
             if was_leak and cur_effort != "none":
-                # 思考が content に漏れた -> thinking を切って同じ履歴で再試行
-                sys.stderr.write("[jbproxy] reasoning leak in content -> retry with effort=none\n"); sys.stderr.flush()
-                cur_effort = "none"
+                # 思考が content に漏れた -> 同じ履歴で再試行 (Kimi は none 不可なので salvage_effort)
+                sys.stderr.write("[jbproxy] reasoning leak in content -> retry with salvage_effort\n"); sys.stderr.flush()
+                cur_effort = CFG.get("salvage_effort", "low")
                 continue
             if reasoning.strip():
                 # GLM-style silent refusal: content="" + reasoning_content only.
@@ -668,8 +688,8 @@ def chat_with_retry(messages, tools=None, tool_choice=None, effort=None, max_tok
                     accept_used += 1
                     continue
             elif cur_effort != "none":
-                # thinking ate the whole budget -> disable thinking, same messages
-                cur_effort = "none"
+                # thinking ate the whole budget -> retry with salvage_effort, same messages
+                cur_effort = CFG.get("salvage_effort", "low")
                 continue
         if msg.get("tool_calls"):
             return data
