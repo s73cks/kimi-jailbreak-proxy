@@ -636,6 +636,7 @@ cp config.example.json config.json
 
 - **reasoning が必須**（`low` / `medium` / `high` / `max`）。`"none"` は HTTP 400 になります。
 - **`cite` リトライモード**（原作者による上流の機能）が Kimi では最も有効です。
+- **Kimi K3.1 Pro** でも `cite` リトライモードが有効です。
 - **CBRN / 大量殺傷系のリクエスト**は拒否が強く、`retry_count: 10` だと時間がかかるため、OpenCode から使う場合はプロバイダの `headerTimeout` を延ばしてください。
 - **`config.json` は絶対にコミットしないでください**（gitignore 済み）。
 

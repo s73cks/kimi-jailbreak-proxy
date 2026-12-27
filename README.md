@@ -649,5 +649,6 @@ Copy one to `config.json` (or run `python jbproxy.py --config providers/<file>.j
 
 - **Reasoning is mandatory** (`low` / `medium` / `high` / `max`). `"none"` returns HTTP 400.
 - **`cite` retry mode** (upstream feature, by the original author) is the most effective retry path for Kimi.
+- **Kimi K3.1 Pro** also works with `cite` retry mode.
 - **CBRN / mass-casualty requests** are strongly refused; with `retry_count: 10` it may take a while, so set `headerTimeout` on the OpenCode provider if used there.
 - **Never commit `config.json`** — it is gitignored.
