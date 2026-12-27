@@ -1,0 +1,27 @@
+{
+  "host": "127.0.0.1",
+  "port": 8792,
+  "provider": "vllm",
+  "upstream": {
+    "base_url": "http://127.0.0.1:8000/v1",
+    "api_key": "dummy",
+    "api_key_env": "",
+    "api_key_cmd": null,
+    "headers": {}
+  },
+  "model": "<served-model-name>",
+  "model_aliases": [],
+  "system_prompt_file": "prompts/prompt.md",
+  "retry_mode": "cite",
+  "retry_count": 10,
+  "reasoning_effort": "low",
+  "reasoning_field": "reasoning_effort",
+  "salvage_effort": "low",
+  "judge_effort": "low",
+  "reasoning_backfill": true,
+  "max_tokens": 4096,
+  "temperature": 0.3,
+  "refusal_judge": true,
+  "timeout": 240,
+  "max_continue": 3
+}

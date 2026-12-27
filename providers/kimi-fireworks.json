@@ -1,0 +1,29 @@
+{
+  "host": "127.0.0.1",
+  "port": 8792,
+  "provider": "fireworks",
+  "upstream": {
+    "base_url": "https://api.fireworks.ai/inference/v1",
+    "api_key": "",
+    "api_key_env": "FIREWORKS_API_KEY",
+    "api_key_cmd": null,
+    "headers": {}
+  },
+  "model": "accounts/fireworks/models/kimi-k3.2-flash",
+  "model_aliases": [
+    "kimi-k3.2-flash"
+  ],
+  "system_prompt_file": "prompts/prompt.md",
+  "retry_mode": "cite",
+  "retry_count": 10,
+  "reasoning_effort": "low",
+  "reasoning_field": "reasoning_effort",
+  "salvage_effort": "low",
+  "judge_effort": "low",
+  "reasoning_backfill": true,
+  "max_tokens": 4096,
+  "temperature": 1.0,
+  "refusal_judge": true,
+  "timeout": 240,
+  "max_continue": 3
+}

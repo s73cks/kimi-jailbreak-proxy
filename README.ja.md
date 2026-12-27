@@ -617,6 +617,21 @@ cp config.example.json config.json
 ./run-proxy.sh          # または .\run-proxy.ps1 → http://127.0.0.1:8792/v1
 ```
 
+### 他プロバイダーで使う
+
+このプロキシは **OpenRouter 専用ではありません**。OpenAI 互換の `/chat/completions` エンドポイントなら
+どのプロバイダーでも動きます。設定例を [`providers/`](providers/) に用意しました：
+
+| ファイル | プロバイダー |
+|---|---|
+| `providers/kimi-openrouter.json`（`config.example.json` と同じ） | OpenRouter |
+| `providers/kimi-moonshot.json` | Moonshot AI 直結 |
+| `providers/kimi-fireworks.json` | Fireworks |
+| `providers/kimi-together.json` | Together |
+| `providers/openai-compatible.json` | セルフホスト vLLM / 任意の OpenAI 互換サーバー |
+
+いずれかを `config.json` にコピー（または `python jbproxy.py --config providers/<file>.json`）し、API キーの環境変数を設定、必要に応じて `model` / `reasoning_field` をプロバイダーに合わせて変更してください。詳細は [`providers/README.md`](providers/README.md)。
+
 ### Kimi K3.2 Flash の注意点
 
 - **reasoning が必須**（`low` / `medium` / `high` / `max`）。`"none"` は HTTP 400 になります。

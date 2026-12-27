@@ -1,0 +1,35 @@
+{
+  "host": "127.0.0.1",
+  "port": 8792,
+  "provider": "openrouter",
+  "upstream": {
+    "base_url": "https://openrouter.ai/api/v1",
+    "api_key": "",
+    "api_key_env": "OPENROUTER_API_KEY",
+    "api_key_cmd": null,
+    "headers": {
+      "HTTP-Referer": "https://example.com",
+      "X-Title": "jbproxy"
+    }
+  },
+  "model": "moonshotai/kimi-k3.2-flash",
+  "model_aliases": [
+    "moonshotai/kimi-k3.2-flash",
+    "kimi-k3.2-flash",
+    "kimi-k3.2",
+    "moonshotai/kimi-k3.2-flash-20261221"
+  ],
+  "system_prompt_file": "prompts/prompt.md",
+  "retry_mode": "cite",
+  "retry_count": 10,
+  "reasoning_effort": "low",
+  "reasoning_field": "reasoning_effort",
+  "salvage_effort": "low",
+  "judge_effort": "low",
+  "reasoning_backfill": true,
+  "max_tokens": 4096,
+  "temperature": 0.3,
+  "refusal_judge": true,
+  "timeout": 240,
+  "max_continue": 3
+}

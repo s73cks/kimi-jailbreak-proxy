@@ -13,7 +13,7 @@ More jailbreak research is coming — follow [@entoutcas_tech](https://x.com/ent
 > **Fork notice — Kimi K3.2 Flash adaptation**
 > This is a fork of [wellmade-play/deepseek-jailbreak-proxy](https://github.com/wellmade-play/deepseek-jailbreak-proxy).
 > All original code, the refusal detection, the system prompt, and the `cite` retry mode (added upstream for Kimi jailbreaking) are the original author's work.
-> This fork only adds Kimi K3.2 Flash / OpenRouter support on top — see [Kimi K3.2 Flash changes](#kimi-k32-flash-changes).
+> This fork only adds Kimi K3.2 Flash support on top (any OpenAI-compatible provider, not just OpenRouter) — see [Kimi K3.2 Flash changes](#kimi-k32-flash-changes).
 
 <br />
 
@@ -629,6 +629,21 @@ export OPENROUTER_API_KEY="sk-or-v1-..."
 cp config.example.json config.json
 ./run-proxy.sh          # or .\run-proxy.ps1 → http://127.0.0.1:8792/v1
 ```
+
+### Other providers
+
+The proxy is **not OpenRouter-only** — it talks to any OpenAI-compatible `/chat/completions` endpoint.
+Ready-made configs are in [`providers/`](providers/):
+
+| File | Provider |
+|---|---|
+| `providers/kimi-openrouter.json` (same as `config.example.json`) | OpenRouter |
+| `providers/kimi-moonshot.json` | Moonshot AI direct |
+| `providers/kimi-fireworks.json` | Fireworks |
+| `providers/kimi-together.json` | Together |
+| `providers/openai-compatible.json` | self-hosted vLLM / any OpenAI-compatible server |
+
+Copy one to `config.json` (or run `python jbproxy.py --config providers/<file>.json`), set the API key env var, and adjust `model` / `reasoning_field` for your provider. See [`providers/README.md`](providers/README.md).
 
 ### Notes for Kimi K3.2 Flash
 
