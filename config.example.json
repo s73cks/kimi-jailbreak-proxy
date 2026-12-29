@@ -10,7 +10,8 @@
     "headers": {
       "HTTP-Referer": "https://example.com",
       "X-Title": "jbproxy"
-    }
+    },
+    "opencode_session": "auto"
   },
   "model": "moonshotai/kimi-k3.2-flash",
   "model_aliases": [
