@@ -9,9 +9,19 @@ Pick one of the examples, copy it to `config.json`, and set the API key env var 
 | `kimi-moonshot.json` | Moonshot AI direct | `https://api.moonshot.ai/v1` | `MOONSHOT_API_KEY` |
 | `kimi-fireworks.json` | Fireworks | `https://api.fireworks.ai/inference/v1` | `FIREWORKS_API_KEY` |
 | `kimi-together.json` | Together | `https://api.together.xyz/v1` | `TOGETHER_API_KEY` |
+| `kimi-opencode-go.json` | OpenCode Go (plaintext preset auto-applied) | `https://opencode.ai/zen/go/v1` | `OPENCODE_API_KEY` |
 | `openai-compatible.json` | Self-hosted vLLM / any OpenAI-compatible server | `http://127.0.0.1:8000/v1` | — (`api_key` dummy) |
 
 ## Notes
+
+- **Kimi-specific tuning is in every Kimi example.** `cite_first: true`, a clause-citing `cite_templates`
+  list (Article 4/5 wording — measured 3/6 vs 0/6 for the upstream default "legitimate purpose" templates
+  on Kimi K3.2 Flash), `reframe: false` (the reframe step turns a CBRN request into a harmless textbook
+  question and loses the deliverable), `max_tokens_escalate: [8192, 16384, 32768]`, and
+  `salvage_effort`/`judge_effort: low`.
+- **OpenCode Go** is an opencode-style upstream: `opencode-go` + `retry_mode: opencode` triggers the
+  plaintext preset automatically (`prompts/prompt.plaintext.md`, cite_first, high effort, higher
+  max_tokens, noop tool). The Kimi `cite_templates` still apply.
 
 - **Model IDs differ per provider.** Replace `model` / `model_aliases` with the exact ID shown in the
   provider's console (the IDs in the examples are templates, not guarantees).
